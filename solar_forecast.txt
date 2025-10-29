@@ -1,0 +1,5 @@
+Solar Forecast Monitoring File
+========================================
+02:16 | Forecast: 6.10 kWh
+02:17 | Forecast: 6.22 kWh
+02:18 | Forecast: 6.14 kWh

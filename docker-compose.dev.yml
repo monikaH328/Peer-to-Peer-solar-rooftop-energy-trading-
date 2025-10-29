@@ -1,0 +1,86 @@
+# Docker Compose configuration for development environment
+
+version: '3.8'
+
+services:
+  # Development trading system
+  trading-system-dev:
+    build:
+      context: .
+      target: development
+    container_name: p2p-trading-dev
+    restart: "no"
+    environment:
+      - ENVIRONMENT=development
+      - LOG_LEVEL=DEBUG
+      - DEBUG_MODE=true
+      - MCP_SERVER_PORT=8000
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+      - "8080:8080"  # Additional port for development tools
+    volumes:
+      - .:/app
+      - dev-data:/app/data
+      - dev-logs:/app/logs
+    networks:
+      - trading-dev-network
+    depends_on:
+      - redis-dev
+    stdin_open: true
+    tty: true
+
+  # Redis for development
+  redis-dev:
+    image: redis:7-alpine
+    container_name: p2p-redis-dev
+    restart: "no"
+    ports:
+      - "6380:6379"  # Different port to avoid conflicts
+    volumes:
+      - redis-dev-data:/data
+    networks:
+      - trading-dev-network
+
+  # Mock external services for development
+  mock-services:
+    image: wiremock/wiremock:latest
+    container_name: p2p-mock-services
+    restart: "no"
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./mock-services/mappings:/home/wiremock/mappings:ro
+      - ./mock-services/files:/home/wiremock/__files:ro
+    networks:
+      - trading-dev-network
+    command: ["--global-response-templating", "--verbose"]
+
+  # Jupyter notebook for development and analysis
+  jupyter:
+    build:
+      context: .
+      target: development
+    container_name: p2p-jupyter
+    restart: "no"
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+    ports:
+      - "8888:8888"
+    volumes:
+      - .:/app
+      - jupyter-data:/home/trading/.jupyter
+    networks:
+      - trading-dev-network
+    command: ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root"]
+
+networks:
+  trading-dev-network:
+    driver: bridge
+
+volumes:
+  dev-data:
+  dev-logs:
+  redis-dev-data:
+  jupyter-data:

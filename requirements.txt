@@ -1,0 +1,13 @@
+crewai>=0.28.0; python_version>="3.9"
+langgraph>=0.1.0; python_version>="3.9"
+numpy>=1.21.0
+
+# Guardrails AI Dependencies
+guardrails-ai>=0.4.0; python_version>="3.9"
+
+# Weather API Dependencies
+aiohttp>=3.8.0
+
+# Google Maps API Dependencies (uses aiohttp for HTTP requests)
+# No additional packages needed - using Google Maps REST API via aiohttp
+

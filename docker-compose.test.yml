@@ -1,0 +1,53 @@
+# Docker Compose configuration for testing environment
+
+version: '3.8'
+
+services:
+  # Testing trading system
+  trading-system-test:
+    build:
+      context: .
+      target: testing
+    container_name: p2p-trading-test
+    environment:
+      - ENVIRONMENT=testing
+      - LOG_LEVEL=INFO
+      - DEBUG_MODE=true
+      - USE_MOCK_APIS=true
+    env_file:
+      - .env.test
+    volumes:
+      - ./test_data:/app/test_data
+      - ./test_logs:/app/test_logs
+      - ./coverage:/app/coverage
+    networks:
+      - trading-test-network
+    depends_on:
+      - redis-test
+      - mock-services-test
+
+  # Redis for testing
+  redis-test:
+    image: redis:7-alpine
+    container_name: p2p-redis-test
+    ports:
+      - "6381:6379"
+    networks:
+      - trading-test-network
+    command: redis-server --save ""  # Disable persistence for testing
+
+  # Mock services for testing
+  mock-services-test:
+    image: wiremock/wiremock:latest
+    container_name: p2p-mock-test
+    ports:
+      - "8082:8080"
+    volumes:
+      - ./mock-services/test-mappings:/home/wiremock/mappings:ro
+      - ./mock-services/test-files:/home/wiremock/__files:ro
+    networks:
+      - trading-test-network
+
+networks:
+  trading-test-network:
+    driver: bridge
